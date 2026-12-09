@@ -1312,6 +1312,8 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'cal-cell';
+      btn.style.gridRow = String(Math.floor(i / 7) + 1);
+      btn.style.gridColumn = String((i % 7) + 1);
 
       let cellDate;
       let isOther = false;
