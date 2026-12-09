@@ -831,7 +831,6 @@
         <h1>우리 집 일정 &amp; 할일</h1>
         <div class="today-sub" id="todayLabel"></div>
       </div>
-      <div class="dday-pill" id="ddayPill"></div>
     </div>
 
     <div class="topbar">
@@ -1217,22 +1216,6 @@
   function updateHeader(events) {
     document.getElementById('todayLabel').textContent =
       `${todayObj.getFullYear()}년 ${todayObj.getMonth() + 1}월 ${todayObj.getDate()}일 (${weekNames[todayObj.getDay()]})`;
-
-    const upcoming = events
-      .filter(e => !e.done && e.date && getEndDate(e) >= todayStr)
-      .sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
-
-    const pill = document.getElementById('ddayPill');
-    if (upcoming.length > 0) {
-      const next = upcoming[0];
-      const diff = calcDday(next.date);
-      const badge = diff < 0 ? '진행중' : formatDdayBadge(diff);
-      pill.textContent = `${badge} · ${next.title}`;
-      pill.classList.remove('hidden');
-    } else {
-      pill.textContent = '예정된 일정 없음';
-      pill.classList.remove('hidden');
-    }
   }
 
   function applyTabAndWho() {
