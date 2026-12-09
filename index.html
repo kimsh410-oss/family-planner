@@ -164,6 +164,27 @@
     font-weight: 600;
   }
 
+  .urgent-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .urgent-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .urgent-date {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
   .urgent-badge {
     color: var(--accent);
     font-weight: 700;
@@ -1564,12 +1585,32 @@
       urgent.forEach(ev => {
         const row = document.createElement('div');
         row.className = 'urgent-item';
-        const left = document.createElement('span');
-        left.textContent = ev.title + (ev.time ? ` (${ev.time})` : '');
-        const right = document.createElement('span');
-        right.className = 'urgent-badge';
+
+        const left = document.createElement('div');
+        left.className = 'urgent-left';
+
+        const badge = document.createElement('span');
+        badge.className = 'urgent-badge';
         const diff = calcDday(ev.date);
-        right.textContent = diff < 0 ? '진행중' : formatDdayBadge(diff);
+        badge.textContent = diff < 0 ? '진행중' : formatDdayBadge(diff);
+
+        const titleEl = document.createElement('span');
+        titleEl.className = 'urgent-title';
+        titleEl.textContent = ev.title + (ev.time ? ` (${ev.time})` : '');
+
+        left.appendChild(badge);
+        left.appendChild(titleEl);
+
+        const right = document.createElement('span');
+        right.className = 'urgent-date';
+        const fmtShort = (s) => {
+          const p = s.split('-').map(Number);
+          const dt = new Date(p[0], p[1] - 1, p[2]);
+          return `${p[1]}/${p[2]} (${weekNames[dt.getDay()]})`;
+        };
+        const endStr = getEndDate(ev);
+        right.textContent = endStr > ev.date ? `${fmtShort(ev.date)} ~ ${fmtShort(endStr)}` : fmtShort(ev.date);
+
         row.appendChild(left);
         row.appendChild(right);
         urgentList.appendChild(row);
