@@ -1385,16 +1385,18 @@
     const card = document.createElement('div');
     card.className = 'item-card' + (item.done ? ' done' : '');
 
-    const checkBtn = document.createElement('button');
-    checkBtn.type = 'button';
-    checkBtn.className = 'check-btn' + (item.done ? ' checked' : '');
-    checkBtn.textContent = item.done ? '✓' : '';
-    checkBtn.setAttribute('aria-label', '완료 표시');
-    checkBtn.addEventListener('click', () => {
-      if (!colRef || !item._key) return;
-      colRef.doc(item._key).update({ done: !item.done }).catch(showWriteError);
-    });
-    card.appendChild(checkBtn);
+    if (type === 'td') {
+      const checkBtn = document.createElement('button');
+      checkBtn.type = 'button';
+      checkBtn.className = 'check-btn' + (item.done ? ' checked' : '');
+      checkBtn.textContent = item.done ? '✓' : '';
+      checkBtn.setAttribute('aria-label', '완료 표시');
+      checkBtn.addEventListener('click', () => {
+        if (!colRef || !item._key) return;
+        colRef.doc(item._key).update({ done: !item.done }).catch(showWriteError);
+      });
+      card.appendChild(checkBtn);
+    }
 
     const body = document.createElement('div');
     body.className = 'item-body';
