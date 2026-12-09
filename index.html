@@ -435,6 +435,21 @@
     height: 5px;
   }
 
+  .cal-bar {
+    align-self: end;
+    justify-self: stretch;
+    height: 4px;
+    margin: 0 2px;
+    pointer-events: none;
+  }
+
+  .cal-bar.start { border-top-left-radius: 3px; border-bottom-left-radius: 3px; }
+  .cal-bar.end { border-top-right-radius: 3px; border-bottom-right-radius: 3px; }
+  .cal-bar.우리 { background: var(--both); }
+  .cal-bar.수현 { background: var(--suhyeon); }
+  .cal-bar.홍이 { background: var(--hong); }
+  .cal-bar.치치 { background: var(--chichi); }
+
   .cal-dot {
     width: 5px;
     height: 5px;
@@ -1292,6 +1307,7 @@
     });
 
     const totalCells = Math.ceil((firstDay + lastDate) / 7) * 7;
+    const cellDateStrs = [];
     for (let i = 0; i < totalCells; i++) {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -1323,7 +1339,7 @@
 
       const dotsWrap = document.createElement('div');
       dotsWrap.className = 'cal-dots';
-      const dayEvents = byDate[dStr] || [];
+      const dayEvents = (byDate[dStr] || []).filter(ev => getEndDate(ev) === ev.date);
       dayEvents.slice(0, 3).forEach(ev => {
         const dot = document.createElement('span');
         dot.className = 'cal-dot ' + (ev.who || '우리');
@@ -1344,7 +1360,10 @@
       });
 
       calDays.appendChild(btn);
+      cellDateStrs.push(dStr);
     }
+
+    renderPeriodBars(calDays, cellDateStrs, events);
 
     const selText = document.getElementById('selectedDateText');
     const clearBtn = document.getElementById('clearDateBtn');
@@ -1355,6 +1374,80 @@
       selText.textContent = '전체 일정 (날짜 누르면 필터)';
       clearBtn.classList.add('hidden');
     }
+  }
+
+  function dateMs(dateStr) {
+    if (!dateStr) return null;
+    const p = dateStr.split('-').map(Number);
+    if (p.length !== 3) return null;
+    return new Date(p[0], p[1] - 1, p[2]).getTime();
+  }
+
+  // 기간 일정은 날짜 칸을 잇는 막대로 그린다 (최대 2줄)
+  function renderPeriodBars(calDays, cellDateStrs, events) {
+    if (!cellDateStrs.length) return;
+    const baseMs = dateMs(cellDateStrs[0]);
+    if (baseMs === null) return;
+    const lastIdx = cellDateStrs.length - 1;
+    const spans = [];
+
+    events.forEach(ev => {
+      if (currentWho !== 'all' && ev.who !== currentWho) return;
+      if (!ev.date) return;
+      const end = getEndDate(ev);
+      if (!end || end <= ev.date) return;
+      const sMs = dateMs(ev.date);
+      const eMs = dateMs(end);
+      if (sMs === null || eMs === null) return;
+      const sIdx = Math.round((sMs - baseMs) / 86400000);
+      const eIdx = Math.round((eMs - baseMs) / 86400000);
+      if (eIdx < 0 || sIdx > lastIdx) return;
+      const fromIdx = Math.max(sIdx, 0);
+      const toIdx = Math.min(eIdx, lastIdx);
+      const startRow = Math.floor(fromIdx / 7);
+      const endRow = Math.floor(toIdx / 7);
+      for (let r = startRow; r <= endRow; r++) {
+        spans.push({
+          ev,
+          row: r,
+          c1: (r === startRow) ? fromIdx % 7 : 0,
+          c2: (r === endRow) ? toIdx % 7 : 6,
+          roundLeft: sIdx >= 0 && r === Math.floor(sIdx / 7),
+          roundRight: eIdx <= lastIdx && r === Math.floor(eIdx / 7)
+        });
+      }
+    });
+
+    if (spans.length === 0) return;
+
+    const byRow = {};
+    spans.forEach(sp => {
+      if (!byRow[sp.row]) byRow[sp.row] = [];
+      byRow[sp.row].push(sp);
+    });
+
+    Object.keys(byRow).forEach(rk => {
+      const list = byRow[rk].sort((a, b) => (a.c1 - b.c1) || (b.c2 - a.c2));
+      const lanes = [[], []];
+      list.forEach(sp => {
+        let lane = 0;
+        const clash = lanes[0].some(iv => !(sp.c2 < iv.c1 || sp.c1 > iv.c2));
+        if (clash) lane = 1;
+        lanes[lane].push({ c1: sp.c1, c2: sp.c2 });
+        sp.lane = lane;
+      });
+    });
+
+    spans.forEach(sp => {
+      const bar = document.createElement('div');
+      bar.className = 'cal-bar ' + (sp.ev.who || '우리')
+        + (sp.roundLeft ? ' start' : '') + (sp.roundRight ? ' end' : '');
+      bar.style.gridColumn = (sp.c1 + 1) + ' / ' + (sp.c2 + 2);
+      bar.style.gridRow = String(sp.row + 1);
+      bar.style.marginBottom = (5 + sp.lane * 7) + 'px';
+      if (sp.ev.title) bar.title = sp.ev.title;
+      calDays.appendChild(bar);
+    });
   }
 
   function startEditEvent(item) {
