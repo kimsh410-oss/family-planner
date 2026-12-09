@@ -1053,7 +1053,9 @@
   let calMonth = sessionStorage.getItem('calMonth') !== null
     ? Number(sessionStorage.getItem('calMonth'))
     : todayObj.getMonth();
-  let selectedDate = sessionStorage.getItem('selectedDate') || '';
+  let selectedDate = sessionStorage.getItem('selectedDate') !== null
+    ? sessionStorage.getItem('selectedDate')
+    : todayStr;
   let showDoneTodos = sessionStorage.getItem('showDoneTodos') === '1';
   let pendingDeleteKey = '';
   let editingEvKey = '';
