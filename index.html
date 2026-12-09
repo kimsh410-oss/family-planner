@@ -1001,6 +1001,18 @@
 <script src="https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore-compat.js"></script>
 <script>
 (function() {
+  // 실행 중 오류를 모아 두는 진단용 배열 (화면에는 표시하지 않음)
+  window.__plannerErrors = [];
+  window.addEventListener('error', function(e) {
+    try { window.__plannerErrors.push(String(e.message || e.type)); } catch (err) {}
+  });
+  window.addEventListener('unhandledrejection', function(e) {
+    try {
+      const r = e.reason;
+      window.__plannerErrors.push('rejection: ' + (r && r.message ? r.message : String(r)));
+    } catch (err) {}
+  });
+
   // ---- Firebase 설정 (hongchi-planner 웹 앱) ----
   const firebaseConfig = {
     apiKey: "AIzaSyALhXSPNVCFjhCsXOThcPJ2zolK3wkkT88",
