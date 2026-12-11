@@ -17,8 +17,8 @@
     --accent-soft: #FBEAE2;
     --suhyeon: #C85A7C;
     --suhyeon-soft: #FCEBF0;
-    --hong: #3A7CA5;
-    --hong-soft: #E7F2F8;
+    --hong: #D97706;
+    --hong-soft: #FEF3C7;
     --both: #5B8C5A;
     --both-soft: #EBF4EB;
     --chichi: #8B5CF6;
@@ -40,8 +40,8 @@
       --accent-soft: #3D251C;
       --suhyeon: #E3799A;
       --suhyeon-soft: #3A2029;
-      --hong: #63A4CC;
-      --hong-soft: #1D303C;
+      --hong: #FBBF24;
+      --hong-soft: #3D2E10;
       --both: #7BB07A;
       --both-soft: #1F311F;
       --chichi: #A78BFA;
@@ -425,7 +425,7 @@
     margin-bottom: 6px;
   }
   .cal-weekdays span:first-child { color: var(--danger); }
-  .cal-weekdays span:last-child { color: var(--hong); }
+  .cal-weekdays span:last-child { color: #3A7CA5; }
 
   .cal-days {
     display: grid;
@@ -463,18 +463,18 @@
   .cal-dots {
     display: flex;
     gap: 2px;
-    height: 5px;
+    height: 6px;
   }
 
   .cal-dot {
-    width: 5px;
-    height: 5px;
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
     background: var(--accent);
   }
   .cal-dot.우리 { background: var(--both); }
   .cal-dot.수현 { background: var(--suhyeon); }
-  .cal-dot.홍이 { background: var(--hong); }
+  .cal-dot.홍이 { background: #F59E0B; }
   .cal-dot.치치 { background: var(--chichi); }
 
   .selected-date-bar {
